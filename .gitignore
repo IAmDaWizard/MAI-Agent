@@ -89,3 +89,5 @@ temp/
 .DS_Store
 *.swp
 *.swo
+
+runs/
