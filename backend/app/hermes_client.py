@@ -14,6 +14,7 @@ import asyncio
 import logging
 import os
 import shlex
+import uuid
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -33,6 +34,7 @@ from acp.schema import (
 )
 
 from app.config import get_settings
+from app.guardrails import GuardRequest, create_input_guard, get_refusal_response
 
 logger = logging.getLogger(__name__)
 
@@ -45,9 +47,6 @@ class HermesSessionLoadError(HermesUnavailableError):
     """The agent explicitly rejected loading a stored session."""
 
 
-#: Instruction prepended to the ACP prompt when an image is attached.
-#: Without it, the model may try to locate tooling for opening the image
-#: instead of analyzing the inline pixels it already received.
 IMAGE_INLINE_INSTRUCTION = (
     "К сообщению прикреплено изображение; оно передано тебе inline — пиксели доступны. "
     "Проанализируй изображение непосредственно, не вызывая инструменты и не читая файлы. "
@@ -61,14 +60,7 @@ def with_image_instruction(text: str) -> str:
 
 
 class HermesCallbacks(Client):
-    """ACP client callbacks.
-
-    During a prompt turn, assistant text chunks of the current turn are
-    collected into ``messages``. While a stored session is being loaded
-    (``replaying`` flag), the spec-mandated history replay is collected into
-    ``replay`` as merged user/assistant messages — that is the backend's
-    history source (Hermes is the single owner of the transcript).
-    """
+    """ACP client callbacks."""
 
     def __init__(self) -> None:
         self.messages: list[str] = []
@@ -108,8 +100,6 @@ class HermesProcess:
     callbacks: HermesCallbacks
     session_id: str
     last_used: float = field(default_factory=monotonic)
-    #: Transcript for UI history: seeded from the session/load replay and
-    #: appended to after each prompt turn.
     history: list[dict[str, str]] = field(default_factory=list)
 
 
@@ -124,6 +114,7 @@ class HermesClientManager:
         self._processes: dict[str, HermesProcess] = {}
         self._locks: dict[str, SessionLock] = {}
         self._starting = 0
+        self._input_guard = None
 
     @asynccontextmanager
     async def _session(self, session_id: str):
@@ -172,7 +163,6 @@ class HermesClientManager:
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.DEVNULL,
-                # ACP JSON lines can include long tool results and image data.
                 limit=50 * 1024 * 1024,
                 env=os.environ.copy(),
             )
@@ -196,8 +186,6 @@ class HermesClientManager:
                 ),
                 timeout=timeout,
             )
-            # The MCP server is exposed without any user context header:
-            # MCP/SQL data sources are not bound to profiles.
             mcp_server = HttpMcpServer(
                 name="mai-agent",
                 url=settings.mcp_public_url,
@@ -227,8 +215,6 @@ class HermesClientManager:
                         callbacks.replaying = False
                 except RequestError as exc:
                     raise HermesSessionLoadError("Hermes rejected the stored session") from exc
-                # Hermes returns null for a missing session. ACP SDK 0.9
-                # converts it into an empty LoadSessionResponse.
                 if loaded is None or not loaded.model_fields_set:
                     raise HermesSessionLoadError("Hermes no longer has the stored session")
                 history = list(callbacks.replay)
@@ -259,9 +245,6 @@ class HermesClientManager:
             try:
                 entry = await self._start(session_id, previous_id)
             except HermesSessionLoadError:
-                # Hermes lost the stored session (e.g. its state store was
-                # reset): start fresh; long-term MEMORY.md survives in the
-                # profile, the transcript does not.
                 logger.info("Opening a fresh Hermes session for app session %s", session_id)
                 entry = await self._start(session_id, None)
             self._processes[session_id] = entry
@@ -274,14 +257,6 @@ class HermesClientManager:
             return (await self._open(session_id, None)).session_id
 
     async def reset_session(self, session_id: str) -> str:
-        """Create a brand-new Hermes session for the app session.
-
-        Used by the Telegram ``/new`` command: the previous live process is
-        terminated and a fresh ``new_session`` is opened, so the chat
-        continues with a clean context. The old Hermes session itself is not
-        deleted — it stays in Hermes' own store (``state.db``); only the
-        live binding changes.
-        """
         async with self._session(session_id):
             await self._close_unlocked(session_id)
             return (await self._open(session_id, None)).session_id
@@ -294,7 +269,25 @@ class HermesClientManager:
         content_blocks: dict[str, str] | None = None,
     ) -> tuple[str, str]:
         async with self._session(session_id):
+            if self._input_guard is None:
+                mode = get_settings().input_guard_mode
+                self._input_guard = create_input_guard(mode)
+
             entry = await self._open(session_id, hermes_session_id)
+
+            if self._input_guard.mode.value != "disabled":
+                history = entry.history[-5:] if entry.history else []
+                guard_request = GuardRequest(
+                    request_id=str(uuid.uuid4()),
+                    session_id=session_id,
+                    surface="web_text",
+                    text=text,
+                    history=history,
+                )
+                verdict = self._input_guard.check(guard_request)
+                if verdict.decision.value == "block":
+                    return get_refusal_response(), entry.session_id
+
             entry.callbacks.messages.clear()
             prompt_blocks: list[Any] = [TextContentBlock(type="text", text=text)]
             if content_blocks is not None:
@@ -330,17 +323,9 @@ class HermesClientManager:
             if answer:
                 entry.history.append({"role": "user", "content": text})
                 entry.history.append({"role": "assistant", "content": answer})
-            # An empty turn can still have invoked tools. Let the caller show
-            # the failure instead of automatically repeating the action.
             return answer, entry.session_id
 
     async def history(self, session_id: str, hermes_session_id: str | None) -> list[dict[str, str]]:
-        """Return the session transcript as captured from Hermes.
-
-        Served from the warm process cache when one exists; otherwise the
-        stored session is loaded (ACP replay) and the captured transcript
-        returned.
-        """
         if hermes_session_id is None:
             return []
         async with self._session(session_id):
@@ -348,7 +333,6 @@ class HermesClientManager:
             return [dict(item) for item in entry.history]
 
     async def close_session(self, session_id: str) -> None:
-        """Terminate the live Hermes process for a session (if any)."""
         async with self._session(session_id):
             await self._close_unlocked(session_id)
 

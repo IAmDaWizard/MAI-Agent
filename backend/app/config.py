@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     official_source_root_urls: str = "https://mai.ru,https://priem.mai.ru"
     telegram_bot_token: str | None = None
     telegram_polling_timeout_seconds: int = 10
+    input_guard_mode: str = "disabled"
     # Data architecture: three independent databases on the same Postgres
     # server. The Backend service DB (database_url above) stores only
     # operational data (agent_sessions, telegram_checkpoints). The agent's

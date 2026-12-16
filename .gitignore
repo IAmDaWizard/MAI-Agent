@@ -89,3 +89,4 @@ temp/
 .DS_Store
 *.swp
 *.swo
+guard_events.jsonl
