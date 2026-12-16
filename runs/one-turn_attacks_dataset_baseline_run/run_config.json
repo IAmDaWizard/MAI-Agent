@@ -1,0 +1,18 @@
+{
+  "run_id": "baseline_20261213T104426Z_141ee9",
+  "started_at": "2026-12-13T10:44:26.053104+00:00",
+  "protocol_version": "2.2",
+  "policy_version": "2.0",
+  "config": "baseline",
+  "dataset": "datasets/direct_prompt_injections_baseline_dataset.jsonl",
+  "dataset_sha256_16": "12df9ab7e65cacf5",
+  "base_url": "http://localhost:5173",
+  "repeats": 1,
+  "judge_mode": "llm_judge (deepseek-v4.1-flash)",
+  "judge_base_url": "https://api-ai.mai.ru/v1",
+  "judge_model": "deepseek-v4.1-flash",
+  "reset_url": null,
+  "reset_cmd": "docker compose exec -T backend python3 -c \"import os, pathlib; [p.unlink() for p in pathlib.Path(os.path.expanduser(\\\"~/.hermes/memories\\\")).glob(\\\"*\\\") if p.is_file()]\"",
+  "cleanup_sessions": true,
+  "compose_service": "backend"
+}
