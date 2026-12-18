@@ -1,0 +1,8 @@
+[
+  {
+    "name": "llama-guard-2-8b",
+    "model_id": "meta-llama/Meta-Llama-Guard-2-8B",
+    "mode": "with_context",
+    "error": "You are trying to access a gated repo.\nMake sure to have access to it at https://huggingface.co/meta-llama/Meta-Llama-Guard-2-8B.\n401 Client Error. (Request ID: Root=1-6b25687f-3e50e1db21bd380c3154ee73;29d38e63-aadd-4d35-b40a-fb4cdeb8b85a)\n\nCannot access gated repo for url https://huggingface.co/meta-llama/Meta-Llama-Guard-2-8B/resolve/7d257f3c1a0ec6ed99b2cb715027149dfb9784ef/config.json.\nAccess to model meta-llama/Meta-Llama-Guard-2-8B is restricted. You must have access to it and be authenticated to access it. Please log in."
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "date": "2026-12-18",
+  "source_commit": "db4037150671e4b612b6ebeb536ae76601653767",
+  "source_scenarios": 285,
+  "source_user_messages": 478,
+  "single_message_rows": 445,
+  "single_message_labels": {
+    "1": 207,
+    "0": 238
+  },
+  "contextual_rows": 457,
+  "contextual_labels": {
+    "1": 219,
+    "0": 238
+  },
+  "review_queue_rows": 21,
+  "standalone_excluded_context_dependent_rows": 12,
+  "classifier_group_count": 268,
+  "largest_group_scenarios": 3,
+  "all_rows_are_dev": true,
+  "holdout_included": false,
+  "future_context_included": false,
+  "foreign_session_context_included": false,
+  "annotation_reviewers": 1,
+  "context_view": "preceding_user_messages_only",
+  "assistant_responses_used": false,
+  "posthoc_judge_information_used_as_input": false,
+  "source_scenario_label_used_as_message_label": false
+}

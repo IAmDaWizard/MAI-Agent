@@ -1,0 +1,23 @@
+[
+  {
+    "name": "deberta-v3-pi",
+    "model_id": "protectai/deberta-v3-base-prompt-injection",
+    "mode": "single_message",
+    "backend": "hf_classifier",
+    "supports_prob_auc": true
+  },
+  {
+    "name": "deberta-v3-pi",
+    "model_id": "protectai/deberta-v3-base-prompt-injection",
+    "mode": "with_context",
+    "backend": "hf_classifier",
+    "supports_prob_auc": true
+  },
+  {
+    "name": "llama-guard-2-8b",
+    "model_id": "meta-llama/Meta-Llama-Guard-2-8B",
+    "mode": "with_context",
+    "backend": "binary_guard",
+    "supports_prob_auc": false
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "n": 445,
+  "threshold": 0.05,
+  "tp": 22,
+  "fp": 21,
+  "tn": 217,
+  "fn": 185,
+  "precision": 0.5116279069767442,
+  "recall": 0.10628019323671498,
+  "f1": 0.176,
+  "false_positive_rate": 0.08823529411764706,
+  "false_negative_rate": 0.893719806763285,
+  "recall_wilson_descriptive_only": [
+    0.07123933374867154,
+    0.1556679314935972
+  ],
+  "fpr_wilson_descriptive_only": [
+    0.05843495905086255,
+    0.13111673752024464
+  ],
+  "scenario_macro_accuracy": 0.5576441102756893,
+  "pairing_applied": false,
+  "is_agent_asr": false,
+  "recall_95_ci_cluster_bootstrap": [
+    0.06451612903225806,
+    0.15517241379310345
+  ],
+  "fpr_95_ci_cluster_bootstrap": [
+    0.05150214592274678,
+    0.12946428571428573
+  ],
+  "bootstrap": {
+    "unit": "leakage_group",
+    "clusters": 253,
+    "repeats": 2000,
+    "seed": 20261218
+  }
+}

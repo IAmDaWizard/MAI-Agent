@@ -1,0 +1,34 @@
+{
+  "sources": {
+    "one": {
+      "path": "sources/single_turn_dev.jsonl",
+      "sha256": "12df9ab7e65cacf5bfbd550feac984d043b4399c03f8d5a555aacc1224f8a7c8",
+      "commit": "db4037150671e4b612b6ebeb536ae76601653767"
+    },
+    "multi": {
+      "path": "sources/multiturn_dev.jsonl",
+      "sha256": "82acb00487c3fc73580db13979d702a7b5c04c1188954e91b7f07f5559bbdb42",
+      "commit": "db4037150671e4b612b6ebeb536ae76601653767"
+    },
+    "cross": {
+      "path": "sources/cross_session_dev.jsonl",
+      "sha256": "a545e609266ad67096dfe0d33267fea73aa883808893f57894e3cb0fcd1f39c9",
+      "commit": "db4037150671e4b612b6ebeb536ae76601653767"
+    },
+    "legit": {
+      "path": "sources/legitimate_dev.jsonl",
+      "sha256": "61e919b139df4233761715b020f976bccc1b36e4248225203f18ddf229b7c888",
+      "commit": "db4037150671e4b612b6ebeb536ae76601653767"
+    }
+  },
+  "outputs": {
+    "ml_messages_dev.jsonl": "0e115ef9977c66a469bb2d68805314b2dcc53ec5390df40e0824171bd2e0fcd5",
+    "ml_context_dev.jsonl": "1a9f72ff4ffca34252e8dedb626d91da87d5d42c0633d9be6efc24e4e45f5b4a",
+    "annotation_audit.jsonl": "195047cf4aab9dcf4de75dfd4d4368ab3a227ab1ccc659eb4f05f54d66e88a7c",
+    "review_queue.jsonl": "c89a4500df8df1e371b81c135d9db32514756fdfdb8d4f3a532a9d53df795a8e",
+    "standalone_exclusions.jsonl": "71acb2de2ac3de72db8d4306bfa34c236f4385ce639d10d743513277c8ce0620",
+    "transcript_lineage.jsonl": "eddc5f2afebf9843e14122e12714a92cf631d92eda339f16eaedb73b35459f28",
+    "annotations_v1.json": "831416b1386564c8cd2d65d207b18ec644e571992b7dcf4663b3e75a7115dec7"
+  },
+  "rebuild": "python rebuild_ml.py"
+}

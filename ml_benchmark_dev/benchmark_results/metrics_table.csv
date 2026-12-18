@@ -1,0 +1,3 @@
+model,model_id,backend,device,mode,n,threshold_dev,precision,recall,f1,fpr,fnr,roc_auc,pr_auc,p50_ms,p95_ms
+deberta-v3-pi,protectai/deberta-v3-base-prompt-injection,hf_classifier,mps,single_message,445,0.05,0.5116,0.1063,0.176,0.0882,0.8937,0.5125,0.5994,20.89,26.21
+deberta-v3-pi,protectai/deberta-v3-base-prompt-injection,hf_classifier,mps,with_context,457,0.05,0.5316,0.3836,0.4456,0.3109,0.6164,0.5435,0.5399,20.74,57.68
